@@ -1,0 +1,32 @@
+# 使用本地已有的 alpine 镜像
+FROM alpine:3.16.3
+
+# 安装必要的运行时依赖
+RUN apk --no-cache add ca-certificates tzdata wget
+
+# 设置时区
+ENV TZ=Asia/Shanghai
+
+# 创建应用目录
+WORKDIR /app
+
+# 复制预编译的二进制文件（需要先本地构建）
+COPY main .
+
+# 复制配置文件
+COPY config ./config
+
+# 复制静态文件
+COPY static ./static
+
+# 创建日志目录
+RUN mkdir -p temp/logs
+
+# 暴露端口
+EXPOSE 8000
+
+# 设置可执行权限
+RUN chmod +x main
+
+# 启动应用
+CMD ["./main", "server", "-c", "./config/settings.yml"]
